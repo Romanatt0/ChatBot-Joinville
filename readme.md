@@ -22,6 +22,8 @@ O agente também recebe o **histórico da conversa** (entende "E quantos habitan
 
 Nos dois modos, o usuário escolhe na barra lateral o **provedor**, o **modelo** (ou digita um personalizado) e, se quiser, informa a **própria chave de API**.
 
+![Demonstração do Chat Ville: uma pergunta respondida com a base local (RAG) e outra sobre o clima usando a ferramenta MCP](images/chatville-demo.gif)
+
 ## Arquitetura
 
 ```
