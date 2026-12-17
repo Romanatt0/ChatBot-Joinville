@@ -1,0 +1,27 @@
+# Provedores e modelos que aparecem na barra lateral.
+# Edite à vontade: a ordem dos provedores é a ordem do seletor e o primeiro
+# modelo de cada lista é o padrão. Na barra lateral também existe a opção
+# "Outro (digitar)…" para usar um modelo que não está aqui.
+#
+# IMPORTANTE: o agente usa ferramentas, então só funcionam modelos com
+# suporte a tool calling / function calling.
+
+[groq]
+nome = "Groq"
+modelos = [
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
+    "qwen/qwen3.8-27b",
+]
+
+# OpenAI e Anthropic estão desativados por enquanto. O código continua em
+# chatville/llm.py: para reativar, adicione aqui as seções [openai] / [anthropic].
+# Antes de reativar a Anthropic, remova o temperature=0 (os Claude 5.5 não aceitam).
+
+[ollama]
+nome = "Ollama (local)"
+somente_local = true   # não aparece no modo cloud
+modelos = [
+    "qwen2.5:3b",
+    "llama3.1:8b",
+]
