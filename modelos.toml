@@ -9,27 +9,14 @@
 [groq]
 nome = "Groq"
 modelos = [
-    "llama-3.3-70b-versatile",
     "openai/gpt-oss-120b",
     "openai/gpt-oss-20b",
     "qwen/qwen3.8-27b",
-    "llama-3.1-8b-instant",
 ]
 
-[openai]
-nome = "OpenAI"
-modelos = [
-    "gpt-6-luna",
-    "gpt-6.1-terra",
-    "gpt-6.1-sol",
-]
-
-[anthropic]
-nome = "Anthropic"
-modelos = [
-    "claude-haiku-5-5",
-    "claude-sonnet-5-5",
-]
+# OpenAI e Anthropic estão desativados por enquanto. O código continua em
+# chatville/llm.py: para reativar, adicione aqui as seções [openai] / [anthropic].
+# Antes de reativar a Anthropic, remova o temperature=0 (os Claude 5.5 não aceitam).
 
 [ollama]
 nome = "Ollama (local)"

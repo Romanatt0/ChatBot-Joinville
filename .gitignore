@@ -7,8 +7,10 @@ ENV/
 __pycache__/
 *.py[cod]
 
-# Virtual environment variables
+# Variáveis de ambiente (só o modelo .env.example vai para o git)
 .env
+.env.*
+!.env.example
 
 # Editor folders
 .vscode/
@@ -26,4 +28,13 @@ dist/
 chroma_db/
 
 # Segredos do Streamlit (use .streamlit/secrets.toml.example como modelo)
-.streamlit/secrets.toml
+.streamlit/secrets*
+!.streamlit/secrets.toml.example
+secrets.toml
+
+# Chaves e certificados
+*.pem
+*.key
+
+# Logs
+*.log

@@ -66,6 +66,12 @@ def qdrant_credenciais() -> tuple[str | None, str | None]:
 # máquina, então é preciso publicar o servidor e informar a URL pública.
 MCP_URL = ler("MCP_URL", "http://localhost:8000/mcp" if MODO == "local" else None)
 
+
+def mcp_api_key() -> str | None:
+    """Chave do servidor MCP (opcional). Lida sob demanda para não ficar exposta no módulo."""
+    return ler("MCP_API_KEY")
+
+
 # ---------------------------------------------------------------------------
 # Agente
 # ---------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 # Chat Ville — Chatbot sobre Joinville
 
-Chat Ville é um projeto pessoal de estudo sobre **agentes de IA com LangChain**: um chatbot em Streamlit, especializado na cidade de Joinville (SC), que roda **na sua máquina** (Ollama + Chroma) ou **online** no Streamlit Community Cloud (Groq/OpenAI/Anthropic + Qdrant Cloud).
+Chat Ville é um projeto pessoal de estudo sobre **agentes de IA com LangChain**: um chatbot em Streamlit, especializado na cidade de Joinville (SC), que roda **na sua máquina** (Ollama + Chroma) ou **online** no Streamlit Community Cloud (Groq + Qdrant Cloud).
 
 O bot é um **agente**: a cada pergunta, o modelo decide sozinho qual ferramenta usar — ou se deve recusar a pergunta — e responde com base no que as ferramentas retornarem:
 
@@ -16,7 +16,7 @@ O agente também recebe o **histórico da conversa** (entende "E quantos habitan
 | | `MODO=local` | `MODO=cloud` |
 |---|---|---|
 | Banco vetorial | Chroma (pasta `chroma_db/`) | Qdrant Cloud |
-| Provedores de LLM | Groq, OpenAI, Anthropic, **Ollama** | Groq (padrão), OpenAI, Anthropic |
+| Provedores de LLM | Groq, **Ollama** | Groq |
 | Configuração | arquivo `.env` | `st.secrets` (painel do Streamlit Cloud) |
 | Dependências | `requirements-local.txt` | `requirements.txt` |
 
@@ -156,6 +156,7 @@ streamlit run app.py
      QDRANT_URL = "https://xxxxxxxx.cloud.qdrant.io"
      QDRANT_API_KEY = "..."
      # MCP_URL = "https://seu-servidor-mcp.exemplo.com/mcp"   # opcional
+     # MCP_API_KEY = "..."   # opcional, se o servidor exigir chave
      ```
 5. Clique em **Deploy**. O Streamlit Cloud instala o `requirements.txt`, sem Ollama nem Chroma. A primeira abertura demora um pouco mais, por causa do download do modelo de embeddings.
 
@@ -180,6 +181,7 @@ Ordem de leitura: variável de ambiente (`.env`) → `st.secrets` → padrão.
 | `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` | — | Chaves do app, **só no modo local** |
 | `QDRANT_URL` / `QDRANT_API_KEY` | — | Cluster do Qdrant Cloud |
 | `MCP_URL` | `http://localhost:8000/mcp` (local) / vazio (cloud) | Servidor MCP |
+| `MCP_API_KEY` | — | Chave do servidor MCP, enviada como `Authorization: Bearer` (opcional) |
 | `EMBEDDING_MODEL` | `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` | Modelo do FastEmbed |
 | `COLLECTION_NAME` | `chatville` | Coleção no Chroma/Qdrant |
 | `RETRIEVER_K` | `3` | Trechos retornados por busca |
@@ -188,7 +190,7 @@ Ordem de leitura: variável de ambiente (`.env`) → `st.secrets` → padrão.
 
 ### Modelos (`modelos.toml`)
 
-A lista de provedores e modelos da barra lateral fica em `modelos.toml`. Edite à vontade: o primeiro modelo de cada provedor é o padrão. A opção **"Outro (digitar)…"** permite usar qualquer modelo. O modelo **precisa suportar ferramentas** (tool calling).
+A lista de provedores e modelos da barra lateral fica em `modelos.toml`. OpenAI e Anthropic têm suporte no código, mas estão desativados na lista por enquanto. Edite à vontade: o primeiro modelo de cada provedor é o padrão. A opção **"Outro (digitar)…"** permite usar qualquer modelo. O modelo **precisa suportar ferramentas** (tool calling).
 
 ### Embeddings
 

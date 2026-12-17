@@ -24,7 +24,7 @@ def carregar_banco():
 
 @st.cache_resource(show_spinner=False)
 def _mcp_em_cache(url: str):
-    ferramentas, erro = agente.carregar_ferramentas_mcp(url)
+    ferramentas, erro = agente.carregar_ferramentas_mcp(url, config.mcp_api_key())
     if erro:
         raise RuntimeError(erro)  # exceções não são cacheadas: tenta de novo no próximo rerun
     return ferramentas

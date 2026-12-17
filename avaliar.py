@@ -7,7 +7,7 @@ Mede duas coisas:
 Uso:
     python avaliar.py                                    # só a busca
     python avaliar.py --provedor ollama --modelo qwen2.5:3b
-    python avaliar.py --provedor groq --modelo llama-3.3-70b-versatile
+    python avaliar.py --provedor groq --modelo openai/gpt-oss-120b
 
 Rode antes e depois de qualquer mudança (dados, divisão do texto, prompt, modelo)
 para saber se ela realmente melhorou o bot.
@@ -66,7 +66,7 @@ def main():
 
     if args.provedor:
         modelo = args.modelo or config.provedores_disponiveis()[args.provedor]["modelos"][0]
-        ferramentas, _ = agente.carregar_ferramentas_mcp(config.MCP_URL)
+        ferramentas, _ = agente.carregar_ferramentas_mcp(config.MCP_URL, config.mcp_api_key())
         ag, busca = agente.criar_agente(llm.get_llm(args.provedor, modelo), retriever, ferramentas)
         acertos, t0 = 0, time.time()
         for q, esperado in PERGUNTAS:

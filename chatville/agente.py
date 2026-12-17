@@ -35,13 +35,19 @@ def run_async(coro):
 # Ferramentas
 # ---------------------------------------------------------------------------
 
-def carregar_ferramentas_mcp(url: str | None) -> tuple[list, str | None]:
-    """Retorna (ferramentas, erro). Sem servidor MCP o agente segue só com a busca."""
+def carregar_ferramentas_mcp(url: str | None, api_key: str | None = None) -> tuple[list, str | None]:
+    """Retorna (ferramentas, erro). Sem servidor MCP o agente segue só com a busca.
+
+    `api_key`, se informada, vai no cabeçalho `Authorization: Bearer`.
+    """
     if not url:
         return [], "MCP_URL não configurada."
     from langchain_mcp_adapters.client import MultiServerMCPClient
     try:
-        client = MultiServerMCPClient({"joinville": {"transport": "http", "url": url}})
+        conexao = {"transport": "http", "url": url}
+        if api_key:
+            conexao["headers"] = {"Authorization": f"Bearer {api_key}"}
+        client = MultiServerMCPClient({"joinville": conexao})
         return run_async(client.get_tools()), None
     except Exception as e:  # inclui ExceptionGroup do anyio
         return [], type(e).__name__
