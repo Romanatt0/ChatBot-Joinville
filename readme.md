@@ -20,7 +20,7 @@ O agente também recebe o **histórico da conversa** (entende "E quantos habitan
 | Configuração | arquivo `.env` | `st.secrets` (painel do Streamlit Cloud) |
 | Dependências | `requirements-local.txt` | `requirements.txt` |
 
-Nos dois modos, o usuário escolhe na barra lateral o **provedor**, o **modelo** (ou digita um personalizado) e, se quiser, informa a **própria chave de API**.
+O provedor e o modelo são definidos por quem publica o app (`PROVEDOR` e `MODELO`, ou o primeiro do `modelos.toml`). O usuário do chat não vê nem altera essas opções.
 
 ![Demonstração do Chat Ville: uma pergunta respondida com a base local (RAG) e outra sobre o clima usando a ferramenta MCP](images/chatville-demo.gif)
 
@@ -48,12 +48,12 @@ Nos dois modos, o usuário escolhe na barra lateral o **provedor**, o **modelo**
 
 | Arquivo | Função |
 |---|---|
-| `app.py` | Interface Streamlit (barra lateral, chat, mensagens de erro) |
+| `app.py` | Interface Streamlit (chat, mensagens de erro) |
 | `chatville/config.py` | Lê `MODO` e as configurações do `.env` / `st.secrets` |
 | `chatville/llm.py` | `get_llm(provedor, modelo, api_key)` e tradução de erros dos provedores |
 | `chatville/banco.py` | Embeddings (FastEmbed) e banco vetorial (Chroma ou Qdrant) |
 | `chatville/agente.py` | Ferramentas, MCP, criação do agente e lógica de resposta |
-| `modelos.toml` | **Lista editável** de provedores e modelos da barra lateral |
+| `modelos.toml` | **Lista editável** de provedores e modelos |
 | `ingestao.py` | Cria o banco vetorial (`--destino chroma\|qdrant\|ambos`) |
 | `avaliar.py` | Mede a taxa de acerto da busca e do agente |
 | `dados/joinville.md` | Base de conhecimento (Markdown com seções) |
@@ -78,7 +78,7 @@ pip install -r requirements-local.txt
 copy .env.example .env
 ```
 
-O `.env` já vem com `MODO=local`. As chaves de API são opcionais: dá para digitá-las na barra lateral, ou preenchê-las no `.env` para não precisar digitar toda vez.
+O `.env` já vem com `MODO=local`. Preencha a `GROQ_API_KEY` ou, para usar o Ollama, defina `PROVEDOR=ollama`.
 
 ### 3. Criar o banco vetorial
 
@@ -136,7 +136,7 @@ streamlit run app.py
    ```powershell
    python ingestao.py --destino qdrant
    ```
-5. Inicie: `streamlit run app.py`. A barra lateral deve mostrar **Modo: cloud**, sem o Ollama.
+5. Inicie: `streamlit run app.py`. O app deve abrir sem avisos sobre o banco vetorial.
 
 > Se existir um `.env` com `MODO=local`, ele tem prioridade sobre o `secrets.toml`. Remova a linha ou use `MODO=cloud`.
 
@@ -162,9 +162,8 @@ streamlit run app.py
 
 **Sobre as chaves no cloud**
 
-- A `GROQ_API_KEY` dos secrets é usada por **qualquer visitante** que não informe a própria chave. Quando a cota acabar, o app mostra a mensagem de limite atingido e sugere que o visitante use a chave dele.
-- Chaves de OpenAI e Anthropic **não** são lidas dos secrets no modo cloud: cada usuário informa a sua na barra lateral.
-- As chaves digitadas ficam só na sessão do navegador (`st.session_state`): não são salvas, registradas em log nem exibidas.
+- A `GROQ_API_KEY` dos secrets é usada por **todos os visitantes**. Quando a cota acabar, o app mostra a mensagem de limite atingido.
+- Chaves de OpenAI e Anthropic **não** são lidas dos secrets no modo cloud.
 
 **Previsão do tempo no cloud:** o Streamlit Cloud não enxerga o `localhost` da sua máquina. Para ter a ferramenta de clima online, publique o [MCP-SERVER](https://github.com/Romanatt0/MCP-SERVER) em um serviço que rode Python com URL pública e configure `MCP_URL` nos secrets. Sem `MCP_URL`, o app mostra "Previsão do tempo desativada" e segue respondendo com a base.
 
@@ -177,6 +176,7 @@ Ordem de leitura: variável de ambiente (`.env`) → `st.secrets` → padrão.
 | Variável | Padrão | Descrição |
 |---|---|---|
 | `MODO` | `local` | `local` ou `cloud` |
+| `PROVEDOR` / `MODELO` | primeiro do `modelos.toml` | Provedor e modelo usados pelo app |
 | `GROQ_API_KEY` | — | Chave do app para o Groq (local e cloud) |
 | `OPENAI_API_KEY` / `ANTHROPIC_API_KEY` | — | Chaves do app, **só no modo local** |
 | `QDRANT_URL` / `QDRANT_API_KEY` | — | Cluster do Qdrant Cloud |
@@ -190,7 +190,7 @@ Ordem de leitura: variável de ambiente (`.env`) → `st.secrets` → padrão.
 
 ### Modelos (`modelos.toml`)
 
-A lista de provedores e modelos da barra lateral fica em `modelos.toml`. OpenAI e Anthropic têm suporte no código, mas estão desativados na lista por enquanto. Edite à vontade: o primeiro modelo de cada provedor é o padrão. A opção **"Outro (digitar)…"** permite usar qualquer modelo. O modelo **precisa suportar ferramentas** (tool calling).
+A lista de provedores e modelos fica em `modelos.toml`. O app usa o primeiro modelo do primeiro provedor; para trocar, mude a ordem ou defina `PROVEDOR` e `MODELO`. OpenAI e Anthropic têm suporte no código, mas estão desativados na lista por enquanto. O modelo **precisa suportar ferramentas** (tool calling).
 
 ### Embeddings
 
@@ -234,7 +234,7 @@ O embedding atual (MiniLM multilíngue, 220 MB) busca um pouco pior que o `nomic
 | Sintoma | Causa provável |
 |---|---|
 | "Chave de API inválida" | Chave errada ou de outro provedor |
-| "Limite de uso atingido" | Cota do provedor esgotada (429). No cloud, informe sua própria chave |
+| "Limite de uso atingido" | Cota do provedor esgotada (429). Aguarde ou troque de plano no provedor |
 | "Banco vetorial vazio" / "criado com o embedding X" | Rode `python ingestao.py` (com o `--destino` certo) |
 | "Não consegui abrir o banco vetorial" (cloud) | `QDRANT_URL` / `QDRANT_API_KEY` ausentes ou errados |
 | "Servidor MCP indisponível" | Servidor MCP parado ou `MCP_URL` errada |

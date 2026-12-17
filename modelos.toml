@@ -1,7 +1,6 @@
-# Provedores e modelos que aparecem na barra lateral.
-# Edite à vontade: a ordem dos provedores é a ordem do seletor e o primeiro
-# modelo de cada lista é o padrão. Na barra lateral também existe a opção
-# "Outro (digitar)…" para usar um modelo que não está aqui.
+# Provedores e modelos disponíveis. O app usa o primeiro modelo do primeiro
+# provedor, a menos que PROVEDOR / MODELO estejam definidos (.env ou secrets).
+# O usuário do chat não escolhe nem vê essas opções.
 #
 # IMPORTANTE: o agente usa ferramentas, então só funcionam modelos com
 # suporte a tool calling / function calling.

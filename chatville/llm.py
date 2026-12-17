@@ -24,7 +24,7 @@ def precisa_de_chave(provedor: str) -> bool:
 def chave_do_app(provedor: str) -> str | None:
     """Chave configurada pelo dono do app (.env ou st.secrets).
 
-    - Groq: usada em qualquer modo quando o usuário não informa a dele.
+    - Groq: usada em qualquer modo, por todos os visitantes.
     - OpenAI/Anthropic: só no modo local (na sua máquina). No cloud, uma chave
       desses provedores nos secrets ficaria disponível para qualquer visitante.
     """
@@ -38,7 +38,7 @@ def chave_do_app(provedor: str) -> str | None:
 def get_llm(provedor: str, modelo: str, api_key: str | None = None):
     """Devolve um chat model do LangChain pronto para o agente.
 
-    `api_key` é a chave digitada pelo usuário; se vier vazia, usa a chave do app
+    `api_key` é uma chave avulsa (opcional); se vier vazia, usa a chave do app
     (quando permitido). Os imports são feitos aqui dentro para que o modo cloud
     não precise instalar o pacote do Ollama.
     """
@@ -109,12 +109,11 @@ def mensagem_de_erro(exc: BaseException, provedor: str, nome_provedor: str | Non
         texto = str(e).lower()  # usado só para classificar, nunca exibido
 
         if isinstance(e, ChaveAusente):
-            return f"🔑 Informe sua chave de API do {nome} na barra lateral."
+            return f"🔑 A chave de API do {nome} não está configurada neste app."
         if status in (401, 403) or "Authentication" in tipo or "PermissionDenied" in tipo:
-            return f"🔑 Chave de API inválida para o {nome}. Confira a chave na barra lateral."
+            return f"🔑 A chave de API do {nome} configurada neste app foi recusada."
         if status == 429 or "RateLimit" in tipo:
-            dica = " ou informe sua própria chave" if provedor == "groq" else ""
-            return f"⏳ Limite de uso do {nome} atingido. Aguarde um pouco{dica} e tente de novo."
+            return f"⏳ Limite de uso do {nome} atingido. Aguarde um pouco e tente de novo."
         if "does not support tools" in texto:
             return f"🧰 O modelo escolhido não suporta ferramentas. Escolha outro modelo do {nome}."
         if status == 404 or "NotFound" in tipo:

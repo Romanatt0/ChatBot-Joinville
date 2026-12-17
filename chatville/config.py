@@ -109,3 +109,17 @@ def provedores_disponiveis() -> dict[str, dict]:
         pid: dados for pid, dados in provedores.items()
         if not (MODO == "cloud" and dados.get("somente_local"))
     }
+
+
+def modelo_em_uso() -> tuple[str, str, str]:
+    """(provedor, nome do provedor, modelo) usados pelo app.
+
+    Quem define é o dono do app, com PROVEDOR e MODELO. Sem eles, vale o primeiro
+    provedor e o primeiro modelo do modelos.toml.
+    """
+    provedores = provedores_disponiveis()
+    provedor = ler("PROVEDOR") or next(iter(provedores))
+    if provedor not in provedores:
+        raise ValueError(f"PROVEDOR deve ser um destes: {', '.join(provedores)}. Recebido: {provedor!r}")
+    dados = provedores[provedor]
+    return provedor, dados.get("nome", provedor), ler("MODELO") or dados["modelos"][0]
